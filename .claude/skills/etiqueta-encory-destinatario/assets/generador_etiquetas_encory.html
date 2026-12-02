@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Etiquetas Encory</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .form-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .preview-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .label-preview {
+            background: white;
+            border: 3px solid #333;
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 3/2;
+            padding: 20px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 15px;
+            position: relative;
+        }
+        
+        .label-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            border-bottom: 3px solid #333;
+            padding-bottom: 15px;
+        }
+        
+        .label-section h3 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .label-section p {
+            font-size: 0.95em;
+            color: #666;
+            margin: 2px 0;
+        }
+        
+        .label-value {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #000;
+            margin: 8px 0;
+        }
+        
+        .label-middle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            border-bottom: 3px solid #333;
+            padding: 15px 0;
+        }
+        
+        .label-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .part-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .part-section h4 {
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .part-value {
+            font-size: 0.95em;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        
+        .barcode-container {
+            margin: 5px 0;
+            max-height: 35px;
+            overflow: hidden;
+        }
+        
+        .barcode-container svg {
+            width: 100%;
+            height: auto;
+            max-height: 45px;
+        }
+        
+        .quantity-section {
+            margin-top: 10px;
+        }
+        
+        .quantity-section h5 {
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .quantity-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            display: inline-block;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+        
+        .logo-encory {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            height: 60px;
+            width: auto;
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .info-text {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Datos del CSV
+        const csvData = `Lizarte ref;Encory ref;barcode
+E06091800;BR5A7D4C5;32105A24380
+E06091805;BR5A7D4C6;32105A24387
+E06091105;BR5A7D4D0;32106889106
+E06091110;BR5A7D4D6;32106889127
+E06091113;BR5A7D4D5;32106889124
+E06091850;BR5A6D638;32105A24384`;
+
+        const logoEncory = "data:image/png;base64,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";
+
+        // Destinatarios. Para añadir uno nuevo, copia una línea y cambia los datos.
+        const DESTINATARIOS = {
+            'ENCORY': ['ENCORY GMBH', 'LILIENTHALSTRASSE, 9', '41515 GREVENBROICH', 'ALEMANIA'],
+            'SUNGWOO': ['SUNGWOO HITECH GMBH', 'SIEMENSTRASSE, 2A', '84109 WÖRTH AN DER ISAR', 'ALEMANIA'],
+        };
+
+        function App() {
+            const [destKey, setDestKey] = useState('ENCORY');
+            const [destLines, setDestLines] = useState(DESTINATARIOS['ENCORY'].join('\n'));
+            const [referencias, setReferencias] = useState([]);
+            const [selectedRef1, setSelectedRef1] = useState(null);
+            const [selectedRef2, setSelectedRef2] = useState(null);
+            const [selectedRef3, setSelectedRef3] = useState(null);
+            const [orderNumber, setOrderNumber] = useState('DE01-PO011187');
+            const [grossWeight, setGrossWeight] = useState('10,00');
+            const [quantity1, setQuantity1] = useState('6');
+            const [quantity2, setQuantity2] = useState('6');
+            const [quantity3, setQuantity3] = useState('6');
+            
+            const labelRef = useRef(null);
+
+            useEffect(() => {
+                // Parsear CSV
+                const lines = csvData.trim().split('\n');
+                const parsed = lines.slice(1).map(line => {
+                    const [lizarte, encory, barcode] = line.split(';');
+                    return { lizarte: lizarte.trim(), encory: encory.trim(), barcode: barcode.trim() };
+                });
+                setReferencias(parsed);
+                if (parsed.length > 0) {
+                    setSelectedRef1(parsed[4]); // Seleccionar BR5A7D4D5 por defecto
+                    setSelectedRef2(parsed[4]); // Misma por defecto
+                }
+            }, []);
+
+            useEffect(() => {
+                if (selectedRef1 || selectedRef2 || selectedRef3) {
+                    generateBarcodes();
+                }
+            }, [selectedRef1, selectedRef2, selectedRef3, orderNumber, quantity1, quantity2, quantity3]);
+
+            const generateBarcodes = () => {
+                try {
+                    // Barcode para Order Number
+                    const orderCanvas = document.getElementById('barcode-order');
+                    if (orderCanvas) {
+                        JsBarcode(orderCanvas, orderNumber.replace(/-/g, ''), {
+                            format: 'CODE128',
+                            width: 2,
+                            height: 50,
+                            displayValue: false
+                        });
+                    }
+
+                    // Barcode para Part Number 1
+                    const part1Canvas = document.getElementById('barcode-part1');
+                    if (part1Canvas && selectedRef1) {
+                        JsBarcode(part1Canvas, selectedRef1.barcode, {
+                            format: 'CODE128',
+                            width: 1.5,
+                            height: 35,
+                            displayValue: false
+                        });
+                    }
+
+                    // Barcode para Quantity 1
+                    const qty1Canvas = document.getElementById('barcode-qty1');
+                    if (qty1Canvas) {
+                        JsBarcode(qty1Canvas, quantity1, {
+                            format: 'CODE128',
+                            width: 1.5,
+                            height: 35,
+                            displayValue: false
+                        });
+                    }
+
+                    // Barcode para Part Number 2
+                    const part2Canvas = document.getElementById('barcode-part2');
+                    if (part2Canvas && selectedRef2) {
+                        JsBarcode(part2Canvas, selectedRef2.barcode, {
+                            format: 'CODE128',
+                            width: 1.5,
+                            height: 35,
+                            displayValue: false
+                        });
+                    }
+
+                    // Barcode para Quantity 2
+                    const qty2Canvas = document.getElementById('barcode-qty2');
+                    if (qty2Canvas) {
+                        JsBarcode(qty2Canvas, quantity2, {
+                            format: 'CODE128',
+                            width: 1.5,
+                            height: 35,
+                            displayValue: false
+                        });
+                    }
+
+                    // Barcode para Part Number 3
+                    const part3Canvas = document.getElementById('barcode-part3');
+                    if (part3Canvas && selectedRef3) {
+                        JsBarcode(part3Canvas, selectedRef3.barcode, {
+                            format: 'CODE128',
+                            width: 1.5,
+                            height: 35,
+                            displayValue: false
+                        });
+                    }
+
+                    // Barcode para Quantity 3
+                    const qty3Canvas = document.getElementById('barcode-qty3');
+                    if (qty3Canvas) {
+                        JsBarcode(qty3Canvas, quantity3, {
+                            format: 'CODE128',
+                            width: 1.5,
+                            height: 35,
+                            displayValue: false
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error generating barcodes:', error);
+                }
+            };
+
+            const downloadLabel = () => {
+                const label = labelRef.current;
+                if (!label) return;
+
+                html2canvas(label, {
+                    scale: 3,
+                    backgroundColor: '#ffffff'
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `etiqueta_${selectedRef1?.encory || 'encory'}_${Date.now()}.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>🏷️ Generador de Etiquetas Encory</h1>
+                        <p>Sistema automatizado de etiquetas de palet</p>
+                    </div>
+                    
+                    <div className="content">
+                        <div className="form-panel">
+                            <h2 style={{marginBottom: '20px', color: '#667eea'}}>Configuración</h2>
+                            
+                            <div className="form-group">
+                                <label>Referencia Encory 1 (Tellennummer 1) *</label>
+                                <select 
+                                    value={selectedRef1?.encory || ''} 
+                                    onChange={(e) => {
+                                        const ref = referencias.find(r => r.encory === e.target.value);
+                                        setSelectedRef1(ref);
+                                    }}
+                                >
+                                    <option value="">Seleccionar referencia...</option>
+                                    {referencias.map(ref => (
+                                        <option key={ref.encory} value={ref.encory}>
+                                            {ref.encory} ({ref.lizarte})
+                                        </option>
+                                    ))}
+                                </select>
+                                {selectedRef1 && (
+                                    <p className="info-text">Código de barras: {selectedRef1.barcode}</p>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Referencia Encory 2 (Tellennummer 2) *</label>
+                                <select 
+                                    value={selectedRef2?.encory || ''} 
+                                    onChange={(e) => {
+                                        const ref = referencias.find(r => r.encory === e.target.value);
+                                        setSelectedRef2(ref);
+                                    }}
+                                >
+                                    <option value="">Seleccionar referencia...</option>
+                                    {referencias.map(ref => (
+                                        <option key={ref.encory + '_2'} value={ref.encory}>
+                                            {ref.encory} ({ref.lizarte})
+                                        </option>
+                                    ))}
+                                </select>
+                                {selectedRef2 && (
+                                    <p className="info-text">Código de barras: {selectedRef2.barcode}</p>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Referencia Encory 3 (Tellennummer 3) *</label>
+                                <select 
+                                    value={selectedRef3?.encory || ''} 
+                                    onChange={(e) => {
+                                        const ref = referencias.find(r => r.encory === e.target.value);
+                                        setSelectedRef3(ref);
+                                    }}
+                                >
+                                    <option value="">Seleccionar referencia...</option>
+                                    {referencias.map(ref => (
+                                        <option key={ref.encory + '_3'} value={ref.encory}>
+                                            {ref.encory} ({ref.lizarte})
+                                        </option>
+                                    ))}
+                                </select>
+                                {selectedRef3 && (
+                                    <p className="info-text">Código de barras: {selectedRef3.barcode}</p>
+                                )}
+                            </div>
+
+                            <div className="form-group">
+                                <label>Destinatario (Empfänger)</label>
+                                <select
+                                    value={destKey}
+                                    onChange={(e) => {
+                                        setDestKey(e.target.value);
+                                        if (DESTINATARIOS[e.target.value]) setDestLines(DESTINATARIOS[e.target.value].join('\n'));
+                                    }}
+                                >
+                                    {Object.keys(DESTINATARIOS).map(k => (
+                                        <option key={k} value={k}>{DESTINATARIOS[k][0]} ({DESTINATARIOS[k][2]})</option>
+                                    ))}
+                                    <option value="OTRO">Otro (escribir a mano)</option>
+                                </select>
+                                <textarea
+                                    rows="4"
+                                    value={destLines}
+                                    onChange={(e) => { setDestLines(e.target.value); setDestKey('OTRO'); }}
+                                    style={{width: '100%', marginTop: '8px', fontFamily: 'inherit', padding: '8px'}}
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>Order Number</label>
+                                <input 
+                                    type="text" 
+                                    value={orderNumber}
+                                    onChange={(e) => setOrderNumber(e.target.value)}
+                                    placeholder="DE01-PO011187"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label>Gross Weight (kg)</label>
+                                <input 
+                                    type="text" 
+                                    value={grossWeight}
+                                    onChange={(e) => setGrossWeight(e.target.value)}
+                                    placeholder="10,00"
+                                />
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Cantidad 1 (Stück)</label>
+                                    <input 
+                                        type="number" 
+                                        value={quantity1}
+                                        onChange={(e) => setQuantity1(e.target.value)}
+                                        min="1"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Cantidad 2 (Stück)</label>
+                                    <input 
+                                        type="number" 
+                                        value={quantity2}
+                                        onChange={(e) => setQuantity2(e.target.value)}
+                                        min="1"
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Cantidad 3 (Stück)</label>
+                                    <input 
+                                        type="number" 
+                                        value={quantity3}
+                                        onChange={(e) => setQuantity3(e.target.value)}
+                                        min="1"
+                                    />
+                                </div>
+                            </div>
+
+                            <button className="btn" onClick={downloadLabel}>
+                                📥 Descargar Etiqueta
+                            </button>
+                        </div>
+
+                        <div className="preview-panel">
+                            <h2 style={{marginBottom: '20px', color: '#667eea'}}>Vista Previa</h2>
+                            
+                            <div className="label-preview" ref={labelRef}>
+                                <img src={logoEncory} alt="Encory Logo" className="logo-encory" />
+                                
+                                <div className="label-top">
+                                    <div className="label-section">
+                                        <h3>Bestellnummer</h3>
+                                        <p>/ Order Number</p>
+                                        <div className="label-value">{orderNumber}</div>
+                                        <div className="barcode-container">
+                                            <svg id="barcode-order"></svg>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="label-section">
+                                        <h3>Gewicht brutto</h3>
+                                        <p>/ Gross weight</p>
+                                        <div className="label-value">{grossWeight} kg</div>
+                                    </div>
+                                </div>
+
+                                <div className="label-middle">
+                                    <div className="label-section">
+                                        <h3>Absender / Sender</h3>
+                                        <p>Lizarte S.A.U.</p>
+                                        <p>Pol. Industrial Agustinos, c/ B</p>
+                                        <p>31013 Pamplona</p>
+                                        <p>ESPAÑA</p>
+                                    </div>
+                                    
+                                    <div className="label-section">
+                                        <h3>Empfänger / Recipient</h3>
+                                        {destLines.split('\n').map((l, i) => <p key={i}>{l}</p>)}
+                                    </div>
+                                </div>
+
+                                <div className="label-bottom">
+                                    <div className="part-section">
+                                        <h4>Tellennummer 1 / Part number 1</h4>
+                                        <div className="part-value">{selectedRef1?.encory || '-'}</div>
+                                        <div className="barcode-container">
+                                            <svg id="barcode-part1"></svg>
+                                        </div>
+                                        <div className="quantity-section">
+                                            <h5>Stück / Piece</h5>
+                                            <span className="quantity-value">{quantity1}</span>
+                                            <svg id="barcode-qty1" style={{display: 'inline-block', height: '30px'}}></svg>
+                                        </div>
+                                    </div>
+
+                                    <div className="part-section">
+                                        <h4>Tellennummer 2 / Part number 2</h4>
+                                        <div className="part-value">{selectedRef2?.encory || '-'}</div>
+                                        <div className="barcode-container">
+                                            <svg id="barcode-part2"></svg>
+                                        </div>
+                                        <div className="quantity-section">
+                                            <h5>Stück / Piece</h5>
+                                            <span className="quantity-value">{quantity2}</span>
+                                            <svg id="barcode-qty2" style={{display: 'inline-block', height: '30px'}}></svg>
+                                        </div>
+                                    </div>
+
+                                    <div className="part-section">
+                                        <h4>Tellennummer 3 / Part number 3</h4>
+                                        <div className="part-value">{selectedRef3?.encory || '-'}</div>
+                                        <div className="barcode-container">
+                                            <svg id="barcode-part3"></svg>
+                                        </div>
+                                        <div className="quantity-section">
+                                            <h5>Stück / Piece</h5>
+                                            <span className="quantity-value">{quantity3}</span>
+                                            <svg id="barcode-qty3" style={{display: 'inline-block', height: '30px'}}></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
